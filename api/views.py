@@ -1,5 +1,8 @@
+import json
+
 from django.http import JsonResponse
 
+from planner.board_service import BoardService
 from planner.team_service import TeamService
 from planner.user_service import UserService
 
@@ -73,3 +76,44 @@ def team_users(request, team_id):
         return json_response(service.add_users_to_team(payload))
 
     return json_response(service.remove_users_from_team(payload))
+
+
+@api_view(["GET"])
+def team_boards(request, team_id):
+    service = BoardService()
+    return json_response(service.list_boards(id_request(team_id)))
+
+
+@api_view(["POST"])
+def board_collection(request):
+    service = BoardService()
+    return json_response(service.create_board(parse_body(request)), status=201)
+
+
+@api_view(["POST"])
+def board_tasks(request, board_id):
+    service = BoardService()
+    body = decode_body(request)
+    body["board_id"] = board_id
+    return json_response(service.add_task(json.dumps(body)), status=201)
+
+
+@api_view(["POST"])
+def board_close(request, board_id):
+    service = BoardService()
+    return json_response(service.close_board(id_request(board_id)))
+
+
+@api_view(["POST"])
+def board_export(request, board_id):
+    service = BoardService()
+    return json_response(service.export_board(id_request(board_id)))
+
+
+@api_view(["PATCH", "PUT"])
+def task_status(request, task_id):
+    service = BoardService()
+    body = decode_body(request)
+    return json_response(
+        service.update_task_status(id_request(task_id, status=body.get("status")))
+    )
