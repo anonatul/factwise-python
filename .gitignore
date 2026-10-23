@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.env
+
+# Django / local runtime files
+*.sqlite3
+*.log
+
+# Runtime data for the assessment.
+# Keep the folders, but not the generated files.
+db/*
+!db/.gitkeep
+out/*
+!out/.gitkeep
+
+# OS / editor noise
+.DS_Store
