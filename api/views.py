@@ -1,8 +1,38 @@
 from django.http import JsonResponse
-from django.views.decorators.http import require_GET
+
+from planner.user_service import UserService
+
+from .http import api_view, decode_body, id_request, json_response, parse_body
 
 
-@require_GET
+@api_view(["GET"])
 def health(request):
     """Small liveness endpoint used to verify the Django wiring."""
     return JsonResponse({"status": "ok"})
+
+
+@api_view(["GET", "POST"])
+def user_collection(request):
+    service = UserService()
+
+    if request.method == "GET":
+        return json_response(service.list_users())
+
+    return json_response(service.create_user(parse_body(request)), status=201)
+
+
+@api_view(["GET", "PATCH", "PUT"])
+def user_detail(request, user_id):
+    service = UserService()
+
+    if request.method == "GET":
+        return json_response(service.describe_user(id_request(user_id)))
+
+    body = decode_body(request)
+    return json_response(service.update_user(id_request(user_id, user=body)))
+
+
+@api_view(["GET"])
+def user_teams(request, user_id):
+    service = UserService()
+    return json_response(service.get_user_teams(id_request(user_id)))
