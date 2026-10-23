@@ -39,18 +39,24 @@ def require_fields(data: dict, *fields: str) -> None:
         raise ValidationError(f"missing required field(s): {', '.join(missing)}")
 
 
-def clean_string(value: Any, field: str, max_length: int) -> str:
+def clean_text(
+    value: Any, field: str, max_length: int, *, allow_empty: bool = True
+) -> str:
     if not isinstance(value, str):
         raise ValidationError(f"{field} must be a string")
 
     value = value.strip()
-    if not value:
+    if not value and not allow_empty:
         raise ValidationError(f"{field} cannot be empty")
 
     if len(value) > max_length:
         raise ValidationError(f"{field} must be at most {max_length} characters")
 
     return value
+
+
+def clean_string(value: Any, field: str, max_length: int) -> str:
+    return clean_text(value, field, max_length, allow_empty=False)
 
 
 def clean_id(value: Any, field: str = "id") -> str:
