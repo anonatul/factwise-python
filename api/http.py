@@ -3,7 +3,6 @@ from functools import wraps
 
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
 
 from planner.exceptions import AppError, ValidationError
 
@@ -11,11 +10,25 @@ from planner.exceptions import AppError, ValidationError
 def api_view(methods):
     """Keep API views small: method check, CSRF exemption, error mapping."""
 
+    allowed_methods = set(methods)
+
     def decorator(view):
         @csrf_exempt
-        @require_http_methods(methods)
         @wraps(view)
         def wrapped(request, *args, **kwargs):
+            if request.method not in allowed_methods:
+                response = JsonResponse(
+                    {
+                        "error": {
+                            "code": "method_not_allowed",
+                            "message": f"method {request.method} is not allowed",
+                        }
+                    },
+                    status=405,
+                )
+                response["Allow"] = ", ".join(methods)
+                return response
+
             try:
                 return view(request, *args, **kwargs)
             except AppError as exc:

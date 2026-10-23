@@ -140,3 +140,5 @@ class UserApiTests(SimpleTestCase):
         )
 
         self.assertEqual(response.status_code, 405)
+        self.assertEqual(response.json()["error"]["code"], "method_not_allowed")
+        self.assertEqual(response["Allow"], "GET, PATCH, PUT")
