@@ -18,6 +18,14 @@ def default_db_dir() -> Path:
     return PROJECT_ROOT / "db"
 
 
+def default_out_dir() -> Path:
+    """Return the report directory, allowing tests to point it somewhere else."""
+    configured = os.environ.get("FACTWISE_OUT_DIR")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    return PROJECT_ROOT / "out"
+
+
 # A lock per file keeps read-modify-write operations safe inside one process.
 # Multiple processes would still need a real database or an OS-level file lock.
 _LOCKS: dict[Path, threading.RLock] = {}
